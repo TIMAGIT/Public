@@ -11,11 +11,12 @@
       "purpose": "any maskable"
     }
   ],
+  "id": "https://timagit.github.io/Public/",
   "lang": "fa",
   "name": "All-in-One Productivity App",
   "orientation": "portrait",
-  "scope": ".",
+  "scope": "https://timagit.github.io/Public/",
   "short_name": "Productivity",
-  "start_url": ".",
+  "start_url": "https://timagit.github.io/Public/",
   "theme_color": "#4e7d64"
 }

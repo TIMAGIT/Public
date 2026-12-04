@@ -183,9 +183,26 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 <script>
 /* ============ صندوق ارس: ذخیره‌سازی ============ */
 var DB_KEY='aras_fund_db_v1';
-var APP_VERSION = '1.8.1';
+var APP_VERSION = '1.9';
 var latestVer = null;
 function verNewer(a, b){ var pa=String(a).split('.').map(Number), pb=String(b).split('.').map(Number); for(var i=0;i<3;i++){ var x=pa[i]||0, y=pb[i]||0; if(x>y)return true; if(x<y)return false } return false }
+var deferredPrompt=null;
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt=e; refreshInstallUI(); });
+window.addEventListener('appinstalled', function(){ deferredPrompt=null; refreshInstallUI(); });
+function isStandalone(){ return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || (window.navigator && window.navigator.standalone===true); }
+function refreshInstallUI(){
+  var b=document.getElementById('instBtn'); if(!b)return;
+  var hint=document.getElementById('instHint');
+  if(isStandalone()){ b.style.display='none'; if(hint)hint.textContent='برنامه روی این دستگاه نصب شده است ✓'; }
+  else if(deferredPrompt){ b.style.display=''; if(hint)hint.textContent='با یک لمس، صندوق روی صفحه اصلی گوشی نصب می‌شود.'; }
+  else { b.style.display=''; if(hint)hint.textContent='اگر دکمه کار نکرد: در کروم از منوی ⋮ گزینه «نصب برنامه» را بزنید (در آیفون: اشتراک‌گذاری ← «افزودن به صفحه اصلی»).'; }
+}
+function installApp(){
+  if(isStandalone()){ toast('برنامه از قبل نصب شده است'); return }
+  if(!deferredPrompt){ toast('از منوی ⋮ مرورگر، «نصب برنامه» را بزنید'); return }
+  deferredPrompt.prompt();
+  if(deferredPrompt.userChoice)deferredPrompt.userChoice.then(function(){ deferredPrompt=null; refreshInstallUI(); });
+}
 function checkForUpdate(manual){
   if(typeof fetch==='undefined'){ if(manual)toast('بررسی به‌روزرسانی در این حالت ممکن نیست'); return }
   fetch('version.json?t='+Date.now(), {cache:'no-store'}).then(function(r){ return r.json() }).then(function(j){
@@ -403,8 +420,9 @@ function vSettings(){
   '<button class="btn big" id="sSave" style="margin-top:8px">ذخیره تنظیمات</button></div>';
   h+='<div class="card"><h3 style="margin-top:0">پشتیبان‌گیری</h3><p class="muted">داده‌ها فقط روی همین دستگاه‌اند. مرتب فایل پشتیبان بگیرید و جای امن نگه دارید.</p><div class="grid2"><button class="btn big" onclick="exportBackup()">⬇️ گرفتن پشتیبان</button><label class="btn ghost" style="text-align:center;cursor:pointer">⬆️ بازیابی از فایل<input type="file" id="impFile" accept=".json,application/json" style="display:none"></label></div></div>';
   h+='<div class="card"><h3 style="margin-top:0">نسخه و به‌روزرسانی</h3><div class="kv"><span>نسخه فعلی برنامه</span><span class="money">'+faNum(APP_VERSION)+'</span></div><button class="btn big" id="updBtn">🔄 بررسی به‌روزرسانی</button></div>';
+  h+='<div class="card"><h3 style="margin-top:0">نصب برنامه</h3><p class="muted" id="instHint">با یک لمس، صندوق روی صفحه اصلی گوشی نصب می‌شود.</p><button class="btn big" id="instBtn">📲 نصب برنامه</button></div>';
   h+='<div class="card"><h3 style="margin-top:0">بازرسی و کنترل</h3><p class="muted">خروجی اکسل (CSV) از گردش کلی صندوق — با مانده نقد بعد از هر تراکنش، مناسب بازرسی و کنترل‌های خاص. فایل در اکسل باز می‌شود.</p><button class="btn big" id="csvBtn">⬇️ خروجی اکسل گردش کلی (CSV)</button></div>';
-  h+='<p class="muted" style="text-align:center">گزارش تغییرات (لاگ) از منوی بالای صفحه (زدن روی اسم صندوق) در دسترس است.<br>صندوق ارس — نسخه ۱٫۸٫۱ — آفلاین، بدون نیاز به اینترنت</p>';
+  h+='<p class="muted" style="text-align:center">گزارش تغییرات (لاگ) از منوی بالای صفحه (زدن روی اسم صندوق) در دسترس است.<br>صندوق ارس — نسخه ۱٫۹ — آفلاین، بدون نیاز به اینترنت</p>';
   return h;
 }
 function bindView(){
@@ -426,6 +444,7 @@ function bindView(){
     var imp=document.getElementById('impFile'); if(imp)imp.onchange=function(){importBackup(imp)};
     var cb=document.getElementById('csvBtn'); if(cb)cb.onclick=function(){exportTurnoverCSV()};
     var ub=document.getElementById('updBtn'); if(ub)ub.onclick=function(){checkForUpdate(true)};
+    var ib=document.getElementById('instBtn'); if(ib){ ib.onclick=function(){installApp()}; refreshInstallUI(); }
   }
 }
 </script>
@@ -439,7 +458,7 @@ function memberForm(id, guestEventId){
   var evOpts='<option value="">—</option>'+db.events.filter(function(e){return e.status==='open'}).map(function(e){return '<option value="'+e.id+'"'+(m.eventId===e.id?' selected':'')+'>'+esc(e.title)+'</option>'}).join('');
   openModal('<h2>'+(id?'ویرایش عضو':'عضو جدید')+'</h2>'+
   '<label class="lbl">نام *</label><input class="inp" id="mName" value="'+esc(m.name)+'">'+
-  '<label class="lbl">موبایل (فقط رقم)</label><input class="inp" id="mMob" value="'+esc(m.mobile||'')+'">'+
+  '<label class="lbl">موبایل (فقط رقم)</label><input class="inp" id="mMob" value="'+esc(m.mobile||'')+'"><div class="ferr" id="mMobErr" style="display:none">شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.</div>'+
   '<label class="lbl">نوع عضو</label><div class="seg"><button type="button" id="mTypeP" class="'+(m.type!=='guest'?'on':'')+'">دائم</button><button type="button" id="mTypeG" class="'+(m.type==='guest'?'on':'')+'">مهمانِ یک اجرا</button></div>'+
   '<div id="mEvWrap" style="display:'+(m.type==='guest'?'block':'none')+'"><label class="lbl">اجرای مهمان</label><select class="inp" id="mEvent">'+evOpts+'</select></div>'+
   (id?'':'<label class="lbl">ورود اولیه: مانده فعلی از روی دفتر (تومان) — مثبت = بستانکار صندوق است</label><input class="inp" id="mOpen" inputmode="numeric" value="0"><div class="words" id="mOpenW"></div>')+
@@ -452,7 +471,11 @@ function memberForm(id, guestEventId){
   document.getElementById('mSave').onclick=function(){var name=document.getElementById('mName').value.trim(); if(!name){toast('نام لازم است'); return}
     var evId=type==='guest'?document.getElementById('mEvent').value:'';
     if(type==='guest'&&!evId){toast('برای مهمان، اجرا را انتخاب کنید'); return}
-    var data={name:name, mobile:document.getElementById('mMob').value, type:type, eventId:evId};
+    var mob=document.getElementById('mMob').value.replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/\D/g,'');
+    var merr=document.getElementById('mMobErr');
+    if(mob && !/^09[0-9]{9}$/.test(mob)){ if(merr)merr.style.display='block'; document.getElementById('mMob').focus(); return }
+    if(merr)merr.style.display='none';
+    var data={name:name, mobile:mob, type:type, eventId:evId};
     var apply=function(){ if(id)Object.assign(m,data); else db.members.push(Object.assign({id:uid(), status:'active', joined:jstr(todayJ()), opening:moneyParse(op.value)},data));
       audit(id?'ویرایش عضو':'عضو جدید', name); save(); closeModal(); render(); toast('ذخیره شد ✓')};
     if(id) confirmAction('تأیید ویرایش عضو', 'تغییرات <b>'+esc(m.name)+'</b> ذخیره شود؟<br>نام جدید: <b>'+esc(name)+'</b> — نوع: '+(type==='guest'?'مهمان':'دائم'), 'بله، ذخیره شود', apply);
@@ -586,7 +609,7 @@ function closeEvent(id){
 }
 function statementLines(id){
   var m=memberById(id); var b=memberBalance(id);
-  return ['صورت‌حساب صندوق ارس — '+m.name, 'ورود اولیه: '+fmtMoney(m.opening||0), 'مجموع واریزی‌ها: '+fmtMoney(memberDeposits(id)), 'مجموع سهم از خرج‌ها: '+fmtMoney(memberShares(id)), 'بستانکاری از خرجِ جیب: '+fmtMoney(memberOopCredit(id)), 'مانده فعلی: '+fmtMoney(Math.abs(b))+(b>0?' بستانکار':(b<0?' بدهکار':' — تسویه'))];
+  return ['صورت‌حساب صندوق ارس — '+m.name, 'تاریخ صدور: '+jstr(todayJ()), 'ورود اولیه: '+fmtMoney(m.opening||0), 'مجموع واریزی‌ها: '+fmtMoney(memberDeposits(id)), 'مجموع سهم از خرج‌ها: '+fmtMoney(memberShares(id)), 'بستانکاری از خرجِ جیب: '+fmtMoney(memberOopCredit(id)), 'مانده فعلی: '+fmtMoney(Math.abs(b))+(b>0?' بستانکار':(b<0?' بدهکار':' — تسویه'))];
 }
 function shareStatement(id){
   var lines=statementLines(id);
@@ -631,12 +654,13 @@ function fundMenu(){
   var logs=db.audit.slice().reverse();
   function listHTML(items){if(!items.length)return '<div class="empty">موردی نیست.</div>';
     return items.map(function(l){return '<div class="kv"><span>'+esc(l.action)+'</span><span class="muted">'+faNum(l.jdate)+' — '+esc(l.detail)+'</span></div>'}).join('')}
-  openModal('<h2>منوی صندوق ارس</h2><button class="btn big" id="fmSettings" style="margin-bottom:14px">⚙️ تنظیمات صندوق</button>'+'<button class="btn big" id="fmTour" style="margin-bottom:14px">🎓 راهنمای تعاملی</button>'+'<button class="btn big" id="fmAbout" style="margin-bottom:14px">ℹ️ درباره برنامه</button>'+
+  openModal('<h2>منوی صندوق ارس</h2><button class="btn big" id="fmSettings" style="margin-bottom:14px">⚙️ تنظیمات صندوق</button>'+'<button class="btn big" id="fmTour" style="margin-bottom:14px">🎓 راهنمای تعاملی</button>'+'<button class="btn big" id="fmAbout" style="margin-bottom:14px">ℹ️ درباره برنامه</button>'+'<button class="btn big" id="fmInstall" style="margin-bottom:14px">📲 نصب برنامه</button>'+
   '<h3>گزارش تغییرات (لاگ)</h3><input class="search" id="fmQ" placeholder="جستجو در لاگ: نام، کار، تاریخ…"><div id="fmList">'+listHTML(logs.slice(0,10))+'</div>'+
   '<p class="muted">نمایش پیش‌فرض: ۱۰ رویداد آخر — همه رویدادها ذخیره‌اند و با جستجو پیدا می‌شوند.</p>');
   document.getElementById('fmSettings').onclick=function(){closeModal(); go('settings')};
   document.getElementById('fmTour').onclick=function(){closeModal(); go('home'); setTimeout(startTour,80)};
   document.getElementById('fmAbout').onclick=function(){ aboutModal() };
+  document.getElementById('fmInstall').onclick=function(){ if(deferredPrompt||isStandalone()){ installApp() } else { closeModal(); go('settings') } };
   var q=document.getElementById('fmQ');
   q.oninput=function(){var v=q.value.trim(); var items=v?logs.filter(function(l){return (l.action+' '+l.detail+' '+l.jdate).indexOf(v)>-1}).slice(0,30):logs.slice(0,10);
     document.getElementById('fmList').innerHTML=listHTML(items)};

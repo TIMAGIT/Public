@@ -1,7 +1,7 @@
 /* All-in-One Productivity App — offline cache (Phase 1).
    Caches the app shell so the PWA opens without a network connection.
    User data lives in localStorage on the device, never in this cache. */
-var CACHE = "aio-productivity-v7";
+var CACHE = "aio-productivity-v8";
 var CORE = [
   "./index.html",
   "./manifest.webmanifest",
@@ -18,9 +18,15 @@ self.addEventListener("install", function (event) {
 
 self.addEventListener("activate", function (event) {
   event.waitUntil(
+    /* Cache Storage is shared across the whole origin, and the
+       Aras Fund app lives under /Public/fund/ on this same origin.
+       Cleanup must therefore ONLY ever delete this app's own
+       caches (the "aio-productivity-" prefix) — deleting every
+       other cache, as this handler once did, wiped the fund
+       app's offline cache every time this app updated. */
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (k) {
-        if (k !== CACHE) return caches.delete(k);
+        if (k.indexOf("aio-productivity-") === 0 && k !== CACHE) return caches.delete(k);
       }));
     }).then(function () { return self.clients.claim(); })
   );

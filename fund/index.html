@@ -148,6 +148,7 @@ th{color:var(--muted); font-weight:normal; font-size:12px}
 <div id="modalRoot"></div>
 <div id="welcome"><img src="icon.svg" alt="صندوق ارس"><h1>به صندوق ارس خوش آمدید</h1><p>دفتر دیجیتال صندوق آموزشگاه: واریزی اعضا، خرج‌ها و تقسیم خودکار سهم هر نفر — همه آفلاین و روی همین گوشی.</p><button class="btn" style="min-width:220px" onclick="welcomeStart()">شروع راهنمای سریع ←</button><button class="btn ghost" style="color:#d9d2f5;border-color:#6f5fc0;margin-top:10px;min-width:220px" onclick="welcomeSkip()">فعلاً رد کردن</button></div>
 <div id="tour"><div id="tourSpot"></div><div id="tourCard"></div></div>
+<div id="updBar" style="display:none; position:fixed; top:60px; right:12px; left:12px; z-index:150; background:#1e9e62; color:#fff; border-radius:14px; padding:12px 14px; box-shadow:0 8px 22px rgba(0,0,0,.3); align-items:center; gap:10px"><span style="flex:1" id="updTxt">نسخه جدید آماده است</span><button class="btn" style="background:#fff;color:#157347" onclick="doUpdate()">به‌روزرسانی</button><button style="background:none;border:0;color:#fff;font-size:17px" onclick="document.getElementById('updBar').style.display='none'">✕</button></div>
 <div id="toast"></div>
 <script>
 
@@ -176,6 +177,28 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 <script>
 /* ============ صندوق ارس: ذخیره‌سازی ============ */
 var DB_KEY='aras_fund_db_v1';
+var APP_VERSION = '1.6';
+var latestVer = null;
+function verNewer(a, b){ var pa=String(a).split('.').map(Number), pb=String(b).split('.').map(Number); for(var i=0;i<3;i++){ var x=pa[i]||0, y=pb[i]||0; if(x>y)return true; if(x<y)return false } return false }
+function checkForUpdate(manual){
+  if(typeof fetch==='undefined'){ if(manual)toast('بررسی به‌روزرسانی در این حالت ممکن نیست'); return }
+  fetch('version.json?t='+Date.now(), {cache:'no-store'}).then(function(r){ return r.json() }).then(function(j){
+    if(j && j.version && verNewer(j.version, APP_VERSION)){ latestVer=j.version; document.getElementById('updTxt').textContent='نسخه جدید صندوق ارس ('+faNum(j.version)+') آماده است'; document.getElementById('updBar').style.display='flex' }
+    else if(manual) toast('برنامه به‌روز است ✓ (نسخه '+faNum(APP_VERSION)+')');
+  }).catch(function(){ if(manual) toast('بررسی به‌روزرسانی ممکن نشد — اینترنت را چک کنید') });
+}
+function doUpdate(){
+  var done=false; function reload(){ if(done)return; done=true; location.reload() }
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.addEventListener('controllerchange', reload);
+    navigator.serviceWorker.getRegistration().then(function(reg){
+      if(reg && reg.waiting){ reg.waiting.postMessage('SKIP_WAITING'); setTimeout(reload, 2500) }
+      else if(reg){ reg.update().then(function(){ if(reg.waiting){ reg.waiting.postMessage('SKIP_WAITING'); setTimeout(reload, 2500) } else clearOwnCaches() }) }
+      else clearOwnCaches();
+    }).catch(clearOwnCaches);
+  } else reload();
+  function clearOwnCaches(){ if(window.caches){ caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k.indexOf('aras-fund')===0 }).map(function(k){ return caches.delete(k) })) }).then(reload) } else reload() }
+}
 var db=null;
 var FA_DIG='۰۱۲۳۴۵۶۷۸۹';
 function faNum(x){return String(x).replace(/[0-9]/g,function(c){return FA_DIG[+c]})}
@@ -373,8 +396,9 @@ function vSettings(){
   '<label class="lbl">موجودی نقد صندوق در شروع کار با سیستم (تومان) — از روی دفتر؛ معمولاً برابر مجموع مانده‌های اولیه اعضا</label><input class="inp" id="sCash" inputmode="numeric" value="'+(s.openingCash||0)+'"><div class="words" id="sCashW"></div>'+'<label class="row" style="gap:6px"><input type="checkbox" id="sSound" '+(s.soundOn?'checked':'')+'> صدای پیغام‌ها (بیپ کوتاه هنگام نمایش پیغام)</label>'+'<label class="lbl">آستانه هشدار موجودی کم (تومان) — صفر = بدون هشدار</label><input class="inp" id="sThr" inputmode="numeric" value="'+(s.lowThreshold||0)+'"><div class="words" id="sThrW"></div>'+
   '<button class="btn big" id="sSave" style="margin-top:8px">ذخیره تنظیمات</button></div>';
   h+='<div class="card"><h3 style="margin-top:0">پشتیبان‌گیری</h3><p class="muted">داده‌ها فقط روی همین دستگاه‌اند. مرتب فایل پشتیبان بگیرید و جای امن نگه دارید.</p><div class="grid2"><button class="btn big" onclick="exportBackup()">⬇️ گرفتن پشتیبان</button><label class="btn ghost" style="text-align:center;cursor:pointer">⬆️ بازیابی از فایل<input type="file" id="impFile" accept=".json,application/json" style="display:none"></label></div></div>';
+  h+='<div class="card"><h3 style="margin-top:0">نسخه و به‌روزرسانی</h3><div class="kv"><span>نسخه فعلی برنامه</span><span class="money">'+faNum(APP_VERSION)+'</span></div><button class="btn big" id="updBtn">🔄 بررسی به‌روزرسانی</button></div>';
   h+='<div class="card"><h3 style="margin-top:0">بازرسی و کنترل</h3><p class="muted">خروجی اکسل (CSV) از گردش کلی صندوق — با مانده نقد بعد از هر تراکنش، مناسب بازرسی و کنترل‌های خاص. فایل در اکسل باز می‌شود.</p><button class="btn big" id="csvBtn">⬇️ خروجی اکسل گردش کلی (CSV)</button></div>';
-  h+='<p class="muted" style="text-align:center">گزارش تغییرات (لاگ) از منوی بالای صفحه (زدن روی اسم صندوق) در دسترس است.<br>صندوق ارس — نسخه ۱٫۵ — آفلاین، بدون نیاز به اینترنت</p>';
+  h+='<p class="muted" style="text-align:center">گزارش تغییرات (لاگ) از منوی بالای صفحه (زدن روی اسم صندوق) در دسترس است.<br>صندوق ارس — نسخه ۱٫۶ — آفلاین، بدون نیاز به اینترنت</p>';
   return h;
 }
 function bindView(){
@@ -395,6 +419,7 @@ function bindView(){
     else applyS()};
     var imp=document.getElementById('impFile'); if(imp)imp.onchange=function(){importBackup(imp)};
     var cb=document.getElementById('csvBtn'); if(cb)cb.onclick=function(){exportTurnoverCSV()};
+    var ub=document.getElementById('updBtn'); if(ub)ub.onclick=function(){checkForUpdate(true)};
   }
 }
 </script>
@@ -669,7 +694,7 @@ function tourStep(){
 }
 function tourNext(){ tourIx++; tourStep() }
 function endTour(){ document.getElementById('tour').classList.remove('open'); if(!db.settings.onboarded){ db.settings.onboarded=true; save() } }
-load(); render(); maybeShowWelcome();
+load(); render(); maybeShowWelcome(); if(typeof location!=='undefined' && location.protocol.indexOf('http')===0) checkForUpdate(false);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 
 </script>

@@ -19,10 +19,11 @@
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
-body{font-family:'Vazirmatn',Tahoma,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--ink); font-size:15px; line-height:1.7; padding-bottom:86px}
+body{font-family:'Vazirmatn',Tahoma,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--ink); font-size:15px; line-height:1.7; padding-bottom:86px; font-variant-numeric:tabular-nums}
 button{font-family:inherit; cursor:pointer}
 input,select,textarea{font-family:inherit; font-size:15px}
-.topbar{position:sticky; top:0; z-index:30; background:linear-gradient(135deg,var(--brand2),var(--brand)); color:#fff; padding:12px 16px; display:flex; align-items:center; gap:10px; box-shadow:var(--shadow)}
+/* z-scale: 10 topbar, 20 nav/filter, 30 modal, 40 toast, 50 toast-main, 60 update-bar, 70 tour, 80 welcome */
+.topbar{position:sticky; top:0; z-index:10; background:linear-gradient(135deg,var(--brand2),var(--brand)); color:#fff; padding:12px 16px; display:flex; align-items:center; gap:10px; box-shadow:var(--shadow)}
 .topbar img{width:34px;height:34px;border-radius:9px}
 .topbar .t{font-weight:bold; font-size:17px}
 .topbar .s{font-size:11.5px; opacity:.85}
@@ -53,7 +54,7 @@ label.lbl{font-size:12.5px; color:var(--muted); display:block; margin-top:6px}
 .badge.red{background:#fdecec; color:var(--bad)}
 .badge.green{background:#e6f6ee; color:var(--ok)}
 .badge.amber{background:#fdf3e0; color:var(--warn)}
-.money{font-weight:bold}
+.money{font-weight:bold; font-variant-numeric:tabular-nums}
 .debt{color:var(--bad); font-weight:bold}
 .credit{color:var(--ok); font-weight:bold}
 .grid-sessions{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:10px 0}
@@ -66,17 +67,17 @@ label.lbl{font-size:12.5px; color:var(--muted); display:block; margin-top:6px}
 .cell.next{border-color:var(--brand); border-style:solid; box-shadow:0 0 0 3px var(--chip); color:var(--brand); font-weight:bold}
 .cell small{font-size:9.5px; line-height:1.2}
 .progress{height:10px; background:#eceaf4; border-radius:8px; overflow:hidden; margin:6px 0}
-.progress i{display:block; height:100%; background:linear-gradient(90deg,var(--brand),#8a63d2)}
+.progress i{display:block; height:100%; background:linear-gradient(90deg,var(--brand),#c98400)}
 .kv{display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed var(--line)}
 .kv:last-child{border-bottom:0}
-.navbar{position:fixed; bottom:0; right:0; left:0; z-index:40; background:#fff; border-top:1px solid var(--line); display:flex; padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.navbar{position:fixed; bottom:0; right:0; left:0; z-index:20; background:#fff; border-top:1px solid var(--line); display:flex; padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 .navbar button{flex:1; background:#fff; border:1.5px solid var(--line); font-size:11.5px; color:var(--muted); padding:6px 0 4px; border-radius:12px; margin:0 2px}
 .navbar button .ic{display:block; font-size:20px; line-height:1.3}
 .navbar button.on{background:var(--brand); border-color:var(--brand); color:#fff; font-weight:bold}
-.modal{position:fixed; inset:0; z-index:60; background:rgba(24,18,48,.5); display:flex; align-items:flex-end; justify-content:center}
+.modal{position:fixed; inset:0; z-index:30; background:rgba(24,18,48,.5); display:flex; align-items:flex-end; justify-content:center}
 .modal .sheet{background:#fff; width:100%; max-width:560px; max-height:88vh; max-height:88dvh; overflow:auto; border-radius:20px 20px 0 0; padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 @media(min-width:640px){.modal{align-items:center}.modal .sheet{border-radius:20px}}
-.toast{position:fixed; bottom:96px; right:50%; transform:translateX(50%); z-index:80; background:#221d33; color:#fff; border-radius:12px; padding:10px 14px; display:flex; gap:12px; align-items:center; box-shadow:var(--shadow); font-size:13.5px; max-width:92vw}
+.toast{position:fixed; bottom:96px; right:50%; transform:translateX(50%); z-index:40; background:#221d33; color:#fff; border-radius:12px; padding:10px 14px; display:flex; gap:12px; align-items:center; box-shadow:var(--shadow); font-size:13.5px; max-width:92vw}
 .toast button{background:none; border:0; color:#ffd479; font-weight:bold; font-size:13.5px}
 table{width:100%; border-collapse:collapse; font-size:13.5px}
 th,td{padding:7px 6px; border-bottom:1px solid var(--line); text-align:right}
@@ -109,16 +110,16 @@ th{color:var(--muted); font-weight:normal; font-size:12px}
 .seg button.on{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:700}
 
 .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:6px}
-#toast{position:fixed; bottom:96px; right:50%; transform:translateX(50%) translateY(16px); z-index:120; background:#1e9e62; color:#fff; border-radius:12px; padding:10px 16px; font-size:14px; font-weight:700; box-shadow:0 6px 18px rgba(0,0,0,.3); opacity:0; visibility:hidden; transition:opacity .25s, transform .25s, visibility .25s; max-width:92vw; text-align:center; pointer-events:none}
+#toast{position:fixed; bottom:96px; right:50%; transform:translateX(50%) translateY(16px); z-index:50; background:#1e9e62; color:#fff; border-radius:12px; padding:10px 16px; font-size:14px; font-weight:700; box-shadow:0 6px 18px rgba(0,0,0,.3); opacity:0; visibility:hidden; transition:opacity .2s, transform .2s, visibility .2s; max-width:92vw; text-align:center; pointer-events:none}
 #toast.show{opacity:1; visibility:visible; transform:translateX(50%) translateY(0)}
-#welcome{position:fixed; inset:0; z-index:200; background:linear-gradient(160deg,#4a369e,#2e2364); color:#fff; display:none; flex-direction:column; align-items:center; justify-content:center; padding:28px; text-align:center}
+#welcome{position:fixed; inset:0; z-index:80; background:linear-gradient(160deg,#4a369e,#2e2364); color:#fff; display:none; flex-direction:column; align-items:center; justify-content:center; padding:28px; text-align:center}
 #welcome.open{display:flex}
 #welcome img{width:92px; height:92px; margin-bottom:10px}
 #welcome h1{font-size:24px; margin:6px 0}
 #welcome p{color:#d9d2f5; font-size:14.5px; max-width:340px; margin:6px 0 22px}
-#tour{position:fixed; inset:0; z-index:190; display:none}
+#tour{position:fixed; inset:0; z-index:70; display:none}
 #tour.open{display:block}
-#tourSpot{position:absolute; border:3px solid #ffd479; border-radius:14px; box-shadow:0 0 0 9999px rgba(20,14,40,.62); pointer-events:none; transition:all .3s}
+#tourSpot{position:absolute; top:0; left:0; border:3px solid #ffd479; border-radius:14px; box-shadow:0 0 0 9999px rgba(20,14,40,.62); pointer-events:none; transition:transform .2s ease-out, opacity .2s}
 #tourCard{position:absolute; right:16px; left:16px; background:#fff; color:var(--ink); border-radius:16px; padding:16px; box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #tourCard h4{margin:0 0 6px; font-size:16px}
 #tourCard p{margin:0 0 14px; font-size:14px; color:#444}
@@ -126,7 +127,7 @@ th{color:var(--muted); font-weight:normal; font-size:12px}
 #tourCard .dots{color:var(--muted); font-size:12.5px}
 .modal{height:var(--vvh,100dvh)}
 .sheet .row:last-child{position:sticky; bottom:0; background:#fff; padding:10px 0 2px; margin-top:10px}
-.filterbar{position:sticky; top:58px; z-index:40; background:var(--bg, #f6f4fb); padding:8px 0}
+.filterbar{position:sticky; top:58px; z-index:20; background:var(--bg, #f6f4fb); padding:8px 0}
 .grp-head{display:flex; justify-content:space-between; align-items:center; width:100%; background:none; border:none; border-bottom:1px solid var(--line); padding:10px 2px; font-family:inherit; font-size:15px; font-weight:700; color:var(--ink); cursor:pointer}
 </style>
 </head>
@@ -148,7 +149,7 @@ th{color:var(--muted); font-weight:normal; font-size:12px}
 <div id="modalRoot"></div>
 <div id="welcome"><img src="icon.svg" alt="صندوق ارس"><h1>به صندوق ارس خوش آمدید</h1><p>دفتر دیجیتال صندوق آموزشگاه: واریزی اعضا، خرج‌ها و تقسیم خودکار سهم هر نفر — همه آفلاین و روی همین گوشی.</p><button class="btn" style="min-width:220px" onclick="welcomeStart()">شروع راهنمای سریع ←</button><button class="btn ghost" style="color:#d9d2f5;border-color:#6f5fc0;margin-top:10px;min-width:220px" onclick="welcomeSkip()">فعلاً رد کردن</button></div>
 <div id="tour"><div id="tourSpot"></div><div id="tourCard"></div></div>
-<div id="updBar" style="display:none; position:fixed; top:60px; right:12px; left:12px; z-index:150; background:#1e9e62; color:#fff; border-radius:14px; padding:12px 14px; box-shadow:0 8px 22px rgba(0,0,0,.3); align-items:center; gap:10px"><span style="flex:1" id="updTxt">نسخه جدید آماده است</span><button class="btn" style="background:#fff;color:#157347" onclick="doUpdate()">به‌روزرسانی</button><button style="background:none;border:0;color:#fff;font-size:17px" onclick="document.getElementById('updBar').style.display='none'">✕</button></div>
+<div id="updBar" style="display:none; position:fixed; top:60px; right:12px; left:12px; z-index:60; background:#1e9e62; color:#fff; border-radius:14px; padding:12px 14px; box-shadow:0 8px 22px rgba(0,0,0,.3); align-items:center; gap:10px"><span style="flex:1" id="updTxt">نسخه جدید آماده است</span><button class="btn" style="background:#fff;color:#157347" onclick="doUpdate()">به‌روزرسانی</button><button aria-label="بستن" style="background:none;border:0;color:#fff;font-size:17px" onclick="document.getElementById('updBar').style.display='none'">✕</button></div>
 <div id="toast"></div>
 <script>
 
@@ -177,7 +178,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 <script>
 /* ============ صندوق ارس: ذخیره‌سازی ============ */
 var DB_KEY='aras_fund_db_v1';
-var APP_VERSION = '1.6';
+var APP_VERSION = '1.7';
 var latestVer = null;
 function verNewer(a, b){ var pa=String(a).split('.').map(Number), pb=String(b).split('.').map(Number); for(var i=0;i<3;i++){ var x=pa[i]||0, y=pb[i]||0; if(x>y)return true; if(x<y)return false } return false }
 function checkForUpdate(manual){
@@ -398,7 +399,7 @@ function vSettings(){
   h+='<div class="card"><h3 style="margin-top:0">پشتیبان‌گیری</h3><p class="muted">داده‌ها فقط روی همین دستگاه‌اند. مرتب فایل پشتیبان بگیرید و جای امن نگه دارید.</p><div class="grid2"><button class="btn big" onclick="exportBackup()">⬇️ گرفتن پشتیبان</button><label class="btn ghost" style="text-align:center;cursor:pointer">⬆️ بازیابی از فایل<input type="file" id="impFile" accept=".json,application/json" style="display:none"></label></div></div>';
   h+='<div class="card"><h3 style="margin-top:0">نسخه و به‌روزرسانی</h3><div class="kv"><span>نسخه فعلی برنامه</span><span class="money">'+faNum(APP_VERSION)+'</span></div><button class="btn big" id="updBtn">🔄 بررسی به‌روزرسانی</button></div>';
   h+='<div class="card"><h3 style="margin-top:0">بازرسی و کنترل</h3><p class="muted">خروجی اکسل (CSV) از گردش کلی صندوق — با مانده نقد بعد از هر تراکنش، مناسب بازرسی و کنترل‌های خاص. فایل در اکسل باز می‌شود.</p><button class="btn big" id="csvBtn">⬇️ خروجی اکسل گردش کلی (CSV)</button></div>';
-  h+='<p class="muted" style="text-align:center">گزارش تغییرات (لاگ) از منوی بالای صفحه (زدن روی اسم صندوق) در دسترس است.<br>صندوق ارس — نسخه ۱٫۶ — آفلاین، بدون نیاز به اینترنت</p>';
+  h+='<p class="muted" style="text-align:center">گزارش تغییرات (لاگ) از منوی بالای صفحه (زدن روی اسم صندوق) در دسترس است.<br>صندوق ارس — نسخه ۱٫۷ — آفلاین، بدون نیاز به اینترنت</p>';
   return h;
 }
 function bindView(){
@@ -687,7 +688,7 @@ function tourStep(){
   var st=TOUR[tourIx]; var el=document.querySelector(st.sel); if(!el){ endTour(); return }
   var r=el.getBoundingClientRect ? el.getBoundingClientRect() : {top:100,left:16,right:300,bottom:170,width:284,height:70};
   var spot=document.getElementById('tourSpot');
-  spot.style.top=(r.top-6)+'px'; spot.style.left=(r.left-6)+'px'; spot.style.width=(r.width+12)+'px'; spot.style.height=(r.height+12)+'px';
+  spot.style.width=(r.width+12)+'px'; spot.style.height=(r.height+12)+'px'; spot.style.transform='translate('+(r.left-6)+'px,'+(r.top-6)+'px)';
   var card=document.getElementById('tourCard');
   card.innerHTML='<h4>'+st.t+'</h4><p>'+st.x+'</p><div class="trow"><span class="dots">قدم '+faNum(tourIx+1)+' از '+faNum(TOUR.length)+'</span><span style="display:flex;gap:8px"><button class="btn ghost" onclick="endTour()">رد کردن</button>'+(tourIx<TOUR.length-1?'<button class="btn" onclick="tourNext()">بعدی ←</button>':'<button class="btn" onclick="endTour()">تمام شد ✓</button>')+'</span></div>';
   if(r.bottom < window.innerHeight*0.55){ card.style.top=(r.bottom+16)+'px'; card.style.bottom='auto' } else { card.style.bottom=(window.innerHeight-r.top+16)+'px'; card.style.top='auto' }

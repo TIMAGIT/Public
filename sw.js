@@ -1,7 +1,7 @@
 /* All-in-One Productivity App — offline cache (Phase 1).
    Caches the app shell so the PWA opens without a network connection.
    User data lives in localStorage on the device, never in this cache. */
-var CACHE = "aio-productivity-v5";
+var CACHE = "aio-productivity-v6";
 var CORE = [
   "./index.html",
   "./manifest.webmanifest",
@@ -28,6 +28,18 @@ self.addEventListener("activate", function (event) {
 
 self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") return;
+  /* version.json is the update-check probe: it must always come
+     from the network and never from a cache, or the in-app
+     «نسخه جدید موجود است» banner could never see a new build.
+     Offline it simply fails and the app carries on. */
+  if ((event.request.url || "").indexOf("version.json") !== -1) {
+    event.respondWith(
+      fetch(event.request).catch(function () {
+        return new Response("{}", { headers: { "Content-Type": "application/json" } });
+      })
+    );
+    return;
+  }
   /* The app document is NETWORK-FIRST: a cache-first shell once
      pinned installed clients to an old build for months (including
      a build whose global input interception broke Persian typing),

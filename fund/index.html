@@ -183,7 +183,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 <script>
 /* ============ صندوق ارس: ذخیره‌سازی ============ */
 var DB_KEY='aras_fund_db_v1';
-var APP_VERSION = '1.8';
+var APP_VERSION = '1.8.1';
 var latestVer = null;
 function verNewer(a, b){ var pa=String(a).split('.').map(Number), pb=String(b).split('.').map(Number); for(var i=0;i<3;i++){ var x=pa[i]||0, y=pb[i]||0; if(x>y)return true; if(x<y)return false } return false }
 function checkForUpdate(manual){
@@ -404,7 +404,7 @@ function vSettings(){
   h+='<div class="card"><h3 style="margin-top:0">پشتیبان‌گیری</h3><p class="muted">داده‌ها فقط روی همین دستگاه‌اند. مرتب فایل پشتیبان بگیرید و جای امن نگه دارید.</p><div class="grid2"><button class="btn big" onclick="exportBackup()">⬇️ گرفتن پشتیبان</button><label class="btn ghost" style="text-align:center;cursor:pointer">⬆️ بازیابی از فایل<input type="file" id="impFile" accept=".json,application/json" style="display:none"></label></div></div>';
   h+='<div class="card"><h3 style="margin-top:0">نسخه و به‌روزرسانی</h3><div class="kv"><span>نسخه فعلی برنامه</span><span class="money">'+faNum(APP_VERSION)+'</span></div><button class="btn big" id="updBtn">🔄 بررسی به‌روزرسانی</button></div>';
   h+='<div class="card"><h3 style="margin-top:0">بازرسی و کنترل</h3><p class="muted">خروجی اکسل (CSV) از گردش کلی صندوق — با مانده نقد بعد از هر تراکنش، مناسب بازرسی و کنترل‌های خاص. فایل در اکسل باز می‌شود.</p><button class="btn big" id="csvBtn">⬇️ خروجی اکسل گردش کلی (CSV)</button></div>';
-  h+='<p class="muted" style="text-align:center">گزارش تغییرات (لاگ) از منوی بالای صفحه (زدن روی اسم صندوق) در دسترس است.<br>صندوق ارس — نسخه ۱٫۸ — آفلاین، بدون نیاز به اینترنت</p>';
+  h+='<p class="muted" style="text-align:center">گزارش تغییرات (لاگ) از منوی بالای صفحه (زدن روی اسم صندوق) در دسترس است.<br>صندوق ارس — نسخه ۱٫۸٫۱ — آفلاین، بدون نیاز به اینترنت</p>';
   return h;
 }
 function bindView(){
@@ -625,7 +625,7 @@ function importBackup(input){
   r.readAsText(f);
 }
 function aboutModal(){
-  openModal('<div style="text-align:center"><img src="icon-192.png" alt="صندوق ارس" style="width:84px;height:84px;border-radius:20px;margin-bottom:8px"><h2 style="margin:4px 0">صندوق ارس</h2><div style="font-weight:700">مهدی فانی • هومن فراهانی</div><p class="muted" style="margin:8px 0">دفتر دیجیتال صندوق مشترک آموزشگاه — واریزی اعضا، خرج‌ها و تقسیم خودکار سهم‌ها، کاملاً آفلاین.<br>نسخه '+faNum(APP_VERSION)+'</p><a href="https://www.instagram.com/microduckapp" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none"><span class="btn" style="display:inline-flex;align-items:center;gap:8px">طراحی و توسعه: MicroDuck 📷</span></a><div style="margin-top:14px"><button class="btn ghost" onclick="closeModal()">بستن</button></div></div>');
+  openModal('<div style="text-align:center"><img src="icon-192.png" alt="صندوق ارس" style="width:84px;height:84px;border-radius:20px;margin-bottom:8px"><h2 style="margin:4px 0">صندوق ارس</h2><div style="font-weight:700">مهدی فانی • هومن فراهانی</div><p class="muted" style="margin:8px 0">دفتر دیجیتال صندوق مشترک آموزشگاه — واریزی اعضا، خرج‌ها و تقسیم خودکار سهم‌ها، کاملاً آفلاین.<br>نسخه '+faNum(APP_VERSION)+'</p><a href="https://www.instagram.com/microduckapp" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none"><span class="btn" style="display:inline-flex;align-items:center;gap:8px">طراحی و توسعه: MicroDuck <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.4" fill="currentColor" stroke="none"/></svg></span></a><div style="margin-top:14px"><button class="btn ghost" onclick="closeModal()">بستن</button></div></div>');
 }
 function fundMenu(){
   var logs=db.audit.slice().reverse();

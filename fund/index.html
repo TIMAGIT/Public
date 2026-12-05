@@ -191,7 +191,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 <script>
 /* ============ صندوق ارس: ذخیره‌سازی ============ */
 var DB_KEY='aras_fund_db_v1';
-var APP_VERSION = '1.11';
+var APP_VERSION = '1.11.1';
 var latestVer = null;
 function verNewer(a, b){ var pa=String(a).split('.').map(Number), pb=String(b).split('.').map(Number); for(var i=0;i<3;i++){ var x=pa[i]||0, y=pb[i]||0; if(x>y)return true; if(x<y)return false } return false }
 var deferredPrompt=null;
@@ -378,6 +378,11 @@ function deleteCard(id){
     db.cards=db.cards.filter(function(x){return x.id!==id}); audit('حذف شماره', cardKindFa(c.kind)+' — '+memberName(c.memberId)); save(); render(); toast('حذف شد');
   });
 }
+function daysBetween(a, b){
+  var pa=String(a).split('/'), pb=String(b).split('/');
+  if(pa.length<3||pb.length<3)return 0;
+  return j2d(+pb[0],+pb[1],+pb[2])-j2d(+pa[0],+pa[1],+pa[2]);
+}
 function vHome(){
   var cash=fundCash(); var thr=db.settings.lowThreshold||0;
   var h='';
@@ -506,7 +511,7 @@ function vSettings(){
   h+='<div class="card"><h3 style="margin-top:0">نسخه و به‌روزرسانی</h3><div class="kv"><span>نسخه فعلی برنامه</span><span class="money">'+faNum(APP_VERSION)+'</span></div><button class="btn big" id="updBtn">🔄 بررسی به‌روزرسانی</button></div>';
   h+='<div class="card"><h3 style="margin-top:0">نصب برنامه</h3><p class="muted" id="instHint">با یک لمس، صندوق روی صفحه اصلی گوشی نصب می‌شود.</p><button class="btn big" id="instBtn">📲 نصب برنامه</button></div>';
   h+='<div class="card"><h3 style="margin-top:0">بازرسی و کنترل</h3><p class="muted">خروجی اکسل (CSV) از گردش کلی صندوق — با مانده نقد بعد از هر تراکنش، مناسب بازرسی و کنترل‌های خاص. فایل در اکسل باز می‌شود.</p><button class="btn big" id="csvBtn">⬇️ خروجی اکسل گردش کلی (CSV)</button></div>';
-  h+='<p class="muted" style="text-align:center">گزارش تغییرات (لاگ) از منوی بالای صفحه (زدن روی اسم صندوق) در دسترس است.<br>صندوق ارس — نسخه ۱٫۱۱ — آفلاین، بدون نیاز به اینترنت</p>';
+  h+='<p class="muted" style="text-align:center">گزارش تغییرات (لاگ) از منوی بالای صفحه (زدن روی اسم صندوق) در دسترس است.<br>صندوق ارس — نسخه ۱٫۱۱٫۱ — آفلاین، بدون نیاز به اینترنت</p>';
   return h;
 }
 function bindView(){

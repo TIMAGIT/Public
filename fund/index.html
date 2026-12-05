@@ -109,8 +109,10 @@ th{color:var(--muted); font-weight:normal; font-size:12px}
 .parts{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0}
 .item{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
 .grow{flex:1}
-.ownrow{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;margin-bottom:6px;background:#fff;cursor:pointer;font-size:14px}
-.ownrow.on{border-color:var(--brand);background:#f1ebfc;font-weight:700}
+.ownchip{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1.5px solid var(--line);border-radius:11px;background:#fff;cursor:pointer;font-size:13.5px}
+.ownchip .rdot{width:16px;height:16px;border:2px solid #b9b2cc;border-radius:50%;flex:none;box-sizing:border-box}
+.ownchip.on{border-color:var(--brand);background:#f1ebfc;font-weight:700}
+.ownchip.on .rdot{border-color:var(--brand);background:radial-gradient(circle,var(--brand) 0 5px,transparent 6px)}
 .cardnum{direction:ltr;text-align:left;font-variant-numeric:tabular-nums;letter-spacing:.4px;font-weight:700;color:var(--brand2)}
 .thumb{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:8px}
 .seg{display:flex;gap:8px;margin:6px 0}
@@ -189,7 +191,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 <script>
 /* ============ صندوق ارس: ذخیره‌سازی ============ */
 var DB_KEY='aras_fund_db_v1';
-var APP_VERSION = '1.10';
+var APP_VERSION = '1.11';
 var latestVer = null;
 function verNewer(a, b){ var pa=String(a).split('.').map(Number), pb=String(b).split('.').map(Number); for(var i=0;i<3;i++){ var x=pa[i]||0, y=pb[i]||0; if(x>y)return true; if(x<y)return false } return false }
 var deferredPrompt=null;
@@ -337,17 +339,17 @@ function vCards(){
 function cardForm(id, presetMemberId){
   var c=id?cardById(id):{kind:'card',number:'',label:'',memberId:presetMemberId||''};
   var mems=db.members.filter(function(m){return m.status==='active'});
-  var rows=mems.map(function(m){return '<div class="ownrow'+(c.memberId===m.id?' on':'')+'" data-own="'+m.id+'">'+(c.memberId===m.id?'✓ ':'')+esc(m.name)+'</div>'}).join('');
+  var rows=mems.map(function(m){return '<div class="ownchip'+(c.memberId===m.id?' on':'')+'" data-own="'+m.id+'"><span class="rdot"></span>'+esc(m.name)+'</div>'}).join('');
   openModal('<h2>'+(id?'ویرایش شماره':'ثبت شماره جدید')+'</h2>'+
   '<label class="lbl">نوع شماره</label><div class="seg" id="cKindSeg"><button type="button" data-k="card" class="'+(c.kind==='card'?'on':'')+'">کارت بانکی</button><button type="button" data-k="account" class="'+(c.kind==='account'?'on':'')+'">حساب</button><button type="button" data-k="iban" class="'+(c.kind==='iban'?'on':'')+'">شبا</button></div>'+
   '<label class="lbl">شماره (فقط رقم؛ شبا بدون IR)</label><input class="inp" id="cNum" dir="ltr" style="text-align:left" value="'+esc(c.number||'')+'"><div class="ferr" id="cNumErr" style="display:none"></div>'+
   '<label class="lbl">بانک / توضیح (اختیاری)</label><input class="inp" id="cLabel" value="'+esc(c.label||'')+'">'+
-  '<label class="lbl">مالک — فقط یک نفر</label><div id="cOwners">'+rows+'</div><div class="ferr" id="cOwnErr" style="display:none">مالک را انتخاب کنید.</div>'+
+  '<label class="lbl">مالک — فقط یک نفر</label><div class="parts" id="cOwners">'+rows+'</div><div class="ferr" id="cOwnErr" style="display:none">مالک را انتخاب کنید.</div>'+
   '<div class="row"><button class="btn" style="flex:1" id="cSave">ذخیره</button><button class="btn ghost" style="flex:1" onclick="closeModal()">لغو</button></div>');
   var kind=c.kind||'card', owner=c.memberId||'';
   attachDigits(document.getElementById('cNum'));
   document.querySelectorAll('#cKindSeg button').forEach(function(b){ b.onclick=function(){ kind=b.dataset.k; document.querySelectorAll('#cKindSeg button').forEach(function(x){x.classList.toggle('on',x===b)}) } });
-  document.querySelectorAll('#cOwners .ownrow').forEach(function(r){ r.onclick=function(){ owner=r.dataset.own; document.querySelectorAll('#cOwners .ownrow').forEach(function(x){ var on=x===r; x.classList.toggle('on',on); x.textContent=(on?'✓ ':'')+memberName(x.dataset.own) }) } });
+  document.querySelectorAll('#cOwners .ownchip').forEach(function(r){ r.onclick=function(){ owner=r.dataset.own; document.querySelectorAll('#cOwners .ownchip').forEach(function(x){ x.classList.toggle('on',x===r) }) } });
   document.getElementById('cSave').onclick=function(){
     var num=toDigits(document.getElementById('cNum').value);
     var err=document.getElementById('cNumErr'); var bad='';
@@ -504,7 +506,7 @@ function vSettings(){
   h+='<div class="card"><h3 style="margin-top:0">نسخه و به‌روزرسانی</h3><div class="kv"><span>نسخه فعلی برنامه</span><span class="money">'+faNum(APP_VERSION)+'</span></div><button class="btn big" id="updBtn">🔄 بررسی به‌روزرسانی</button></div>';
   h+='<div class="card"><h3 style="margin-top:0">نصب برنامه</h3><p class="muted" id="instHint">با یک لمس، صندوق روی صفحه اصلی گوشی نصب می‌شود.</p><button class="btn big" id="instBtn">📲 نصب برنامه</button></div>';
   h+='<div class="card"><h3 style="margin-top:0">بازرسی و کنترل</h3><p class="muted">خروجی اکسل (CSV) از گردش کلی صندوق — با مانده نقد بعد از هر تراکنش، مناسب بازرسی و کنترل‌های خاص. فایل در اکسل باز می‌شود.</p><button class="btn big" id="csvBtn">⬇️ خروجی اکسل گردش کلی (CSV)</button></div>';
-  h+='<p class="muted" style="text-align:center">گزارش تغییرات (لاگ) از منوی بالای صفحه (زدن روی اسم صندوق) در دسترس است.<br>صندوق ارس — نسخه ۱٫۱۰ — آفلاین، بدون نیاز به اینترنت</p>';
+  h+='<p class="muted" style="text-align:center">گزارش تغییرات (لاگ) از منوی بالای صفحه (زدن روی اسم صندوق) در دسترس است.<br>صندوق ارس — نسخه ۱٫۱۱ — آفلاین، بدون نیاز به اینترنت</p>';
   return h;
 }
 function bindView(){

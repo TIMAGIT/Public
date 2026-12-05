@@ -107,6 +107,11 @@ th{color:var(--muted); font-weight:normal; font-size:12px}
 .txrow{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}
 .txrow:last-child{border-bottom:none}
 .parts{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0}
+.item{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.grow{flex:1}
+.ownrow{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;margin-bottom:6px;background:#fff;cursor:pointer;font-size:14px}
+.ownrow.on{border-color:var(--brand);background:#f1ebfc;font-weight:700}
+.cardnum{direction:ltr;text-align:left;font-variant-numeric:tabular-nums;letter-spacing:.4px;font-weight:700;color:var(--brand2)}
 .thumb{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:8px}
 .seg{display:flex;gap:8px;margin:6px 0}
 .seg button{flex:1;padding:7px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-family:inherit;font-size:13.5px;cursor:pointer}
@@ -150,6 +155,7 @@ th{color:var(--muted); font-weight:normal; font-size:12px}
   <button data-nav="members">👥 اعضا</button>
   <button data-nav="events">🎭 پروژه‌ها</button>
   <button data-nav="report">📊 گزارش</button>
+  <button data-nav="cards">💳 کارت‌ها</button>
 </nav>
 <div id="modalRoot"></div>
 <div id="welcome"><img src="icon-192.png" alt="صندوق ارس"><h1>به صندوق ارس خوش آمدید</h1><p>دفتر دیجیتال صندوق آموزشگاه: واریزی اعضا، خرج‌ها و تقسیم خودکار سهم هر نفر — همه آفلاین و روی همین گوشی.</p><button class="btn" style="min-width:220px" onclick="welcomeStart()">شروع راهنمای سریع ←</button><button class="btn ghost" style="color:#d9d2f5;border-color:#6f5fc0;margin-top:10px;min-width:220px" onclick="welcomeSkip()">فعلاً رد کردن</button></div>
@@ -183,7 +189,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 <script>
 /* ============ صندوق ارس: ذخیره‌سازی ============ */
 var DB_KEY='aras_fund_db_v1';
-var APP_VERSION = '1.9';
+var APP_VERSION = '1.10';
 var latestVer = null;
 function verNewer(a, b){ var pa=String(a).split('.').map(Number), pb=String(b).split('.').map(Number); for(var i=0;i<3;i++){ var x=pa[i]||0, y=pb[i]||0; if(x>y)return true; if(x<y)return false } return false }
 var deferredPrompt=null;
@@ -230,11 +236,11 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function defaultDB(){return {
   settings:{fundName:'صندوق ارس', managerPin:'', lowThreshold:500000, openingCash:0, soundOn:true},
-  members:[], events:[], deposits:[], expenses:[], adjustments:[], audit:[],
+  members:[], events:[], deposits:[], expenses:[], adjustments:[], audit:[], cards:[],
   meta:{lastBackup:''}
 }}
 function save(){try{localStorage.setItem(DB_KEY, JSON.stringify(db))}catch(e){toast('خطا در ذخیره‌سازی! پشتیبان بگیرید')}}
-function load(){try{var raw=localStorage.getItem(DB_KEY); if(raw){db=JSON.parse(raw); if(db.settings.openingCash===undefined)db.settings.openingCash=0; if(db.settings.soundOn===undefined)db.settings.soundOn=true; return}}catch(e){} db=defaultDB(); save()}
+function load(){try{var raw=localStorage.getItem(DB_KEY); if(raw){db=JSON.parse(raw); if(db.settings.openingCash===undefined)db.settings.openingCash=0; if(db.settings.soundOn===undefined)db.settings.soundOn=true; if(!db.cards)db.cards=[]; return}}catch(e){} db=defaultDB(); save()}
 function audit(action, detail){db.audit.push({action:action, detail:detail||'', jdate:jstr(todayJ()), ts:Date.now()}); if(db.audit.length>800)db.audit=db.audit.slice(-800)}
 function memberById(id){return db.members.find(function(m){return m.id===id})}
 function eventById(id){return db.events.find(function(e){return e.id===id})}
@@ -293,8 +299,82 @@ function render(){
   else if(view.name==='events')app.innerHTML=vEvents();
   else if(view.name==='event')app.innerHTML=vEvent(view.param);
   else if(view.name==='report')app.innerHTML=vReport();
+  else if(view.name==='cards')app.innerHTML=vCards();
   else if(view.name==='settings')app.innerHTML=vSettings();
   bindView();
+}
+function toDigits(v){ return String(v||'').replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/\D/g,''); }
+function cardById(id){ return db.cards.find(function(c){return c.id===id}) }
+function memberCards(mid){ return db.cards.filter(function(c){return c.memberId===mid}) }
+function cardKindFa(k){ return k==='card'?'کارت بانکی':(k==='iban'?'شبا':'حساب') }
+function fmtCardNum(c){ return (c.kind==='iban'?'IR':'')+c.number.replace(/(.{4})/g,'$1 ').trim() }
+function luhnOk(n){ if(!/^\d{16}$/.test(n))return false; var sum=0; for(var i=0;i<16;i++){ var d=+n[15-i]; if(i%2===1){ d*=2; if(d>9)d-=9 } sum+=d } return sum%10===0 }
+function cardNumberTaken(num, exceptId){ return db.cards.find(function(c){return c.number===num && c.id!==exceptId}) }
+function cardResultsHTML(q){
+  q=(q||'').trim(); var qd=toDigits(q);
+  var list=db.cards.filter(function(c){
+    if(!q)return true;
+    if(qd && c.number.indexOf(qd)>-1)return true;
+    if(q && memberName(c.memberId).indexOf(q)>-1)return true;
+    return false;
+  });
+  list.sort(function(a,b){return memberName(a.memberId).localeCompare(memberName(b.memberId),'fa')});
+  if(!list.length)return '<p class="muted">'+(q?'موردی پیدا نشد.':'هنوز شماره‌ای ثبت نشده است.')+'</p>';
+  return list.map(function(c){
+    return '<div class="item"><div class="grow"><div style="font-weight:700">'+esc(memberName(c.memberId))+'</div>'+
+    '<div class="muted">'+cardKindFa(c.kind)+(c.label?' — '+esc(c.label):'')+'</div>'+
+    '<div class="cardnum">'+fmtCardNum(c)+'</div></div>'+
+    '<span style="display:flex;gap:6px"><button class="btn soft" onclick="cardForm(\''+c.id+'\')">ویرایش</button><button class="btn soft" onclick="deleteCard(\''+c.id+'\')">حذف</button></span></div>';
+  }).join('');
+}
+function vCards(){
+  return '<div class="card"><h2 style="margin-top:0">💳 کارت‌ها و حساب‌ها</h2>'+
+  '<p class="muted">شماره کارت، حساب یا شبای هر عضو را ثبت کنید؛ بعد با چند رقم از شماره یا بخشی از اسم، سریع بفهمید هر واریزی مال کیست.</p>'+
+  '<input class="inp" id="cardQ" placeholder="جستجو: بخشی از شماره یا اسم…" style="margin-bottom:10px">'+
+  '<button class="btn big" id="cardAdd">+ ثبت شماره جدید</button>'+
+  '<div id="cardResults">'+cardResultsHTML('')+'</div></div>';
+}
+function cardForm(id, presetMemberId){
+  var c=id?cardById(id):{kind:'card',number:'',label:'',memberId:presetMemberId||''};
+  var mems=db.members.filter(function(m){return m.status==='active'});
+  var rows=mems.map(function(m){return '<div class="ownrow'+(c.memberId===m.id?' on':'')+'" data-own="'+m.id+'">'+(c.memberId===m.id?'✓ ':'')+esc(m.name)+'</div>'}).join('');
+  openModal('<h2>'+(id?'ویرایش شماره':'ثبت شماره جدید')+'</h2>'+
+  '<label class="lbl">نوع شماره</label><div class="seg" id="cKindSeg"><button type="button" data-k="card" class="'+(c.kind==='card'?'on':'')+'">کارت بانکی</button><button type="button" data-k="account" class="'+(c.kind==='account'?'on':'')+'">حساب</button><button type="button" data-k="iban" class="'+(c.kind==='iban'?'on':'')+'">شبا</button></div>'+
+  '<label class="lbl">شماره (فقط رقم؛ شبا بدون IR)</label><input class="inp" id="cNum" dir="ltr" style="text-align:left" value="'+esc(c.number||'')+'"><div class="ferr" id="cNumErr" style="display:none"></div>'+
+  '<label class="lbl">بانک / توضیح (اختیاری)</label><input class="inp" id="cLabel" value="'+esc(c.label||'')+'">'+
+  '<label class="lbl">مالک — فقط یک نفر</label><div id="cOwners">'+rows+'</div><div class="ferr" id="cOwnErr" style="display:none">مالک را انتخاب کنید.</div>'+
+  '<div class="row"><button class="btn" style="flex:1" id="cSave">ذخیره</button><button class="btn ghost" style="flex:1" onclick="closeModal()">لغو</button></div>');
+  var kind=c.kind||'card', owner=c.memberId||'';
+  attachDigits(document.getElementById('cNum'));
+  document.querySelectorAll('#cKindSeg button').forEach(function(b){ b.onclick=function(){ kind=b.dataset.k; document.querySelectorAll('#cKindSeg button').forEach(function(x){x.classList.toggle('on',x===b)}) } });
+  document.querySelectorAll('#cOwners .ownrow').forEach(function(r){ r.onclick=function(){ owner=r.dataset.own; document.querySelectorAll('#cOwners .ownrow').forEach(function(x){ var on=x===r; x.classList.toggle('on',on); x.textContent=(on?'✓ ':'')+memberName(x.dataset.own) }) } });
+  document.getElementById('cSave').onclick=function(){
+    var num=toDigits(document.getElementById('cNum').value);
+    var err=document.getElementById('cNumErr'); var bad='';
+    if(kind==='card'&&num.length!==16)bad='شماره کارت باید ۱۶ رقم باشد.';
+    else if(kind==='iban'&&num.length!==24)bad='شماره شبا باید ۲۴ رقم باشد (بدون IR).';
+    else if(kind==='account'&&(num.length<6||num.length>20))bad='شماره حساب باید بین ۶ تا ۲۰ رقم باشد.';
+    if(bad){ err.textContent=bad; err.style.display='block'; return }
+    var taken=cardNumberTaken(num, id||'');
+    if(taken){ err.textContent='این شماره قبلاً برای «'+memberName(taken.memberId)+'» ثبت شده است.'; err.style.display='block'; return }
+    if(!owner){ document.getElementById('cOwnErr').style.display='block'; return }
+    err.style.display='none';
+    var apply=function(){
+      var data={kind:kind, number:num, label:document.getElementById('cLabel').value.trim(), memberId:owner};
+      if(id)Object.assign(c,data); else db.cards.push(Object.assign({id:uid()},data));
+      audit(id?'ویرایش شماره':'ثبت شماره', cardKindFa(kind)+' — '+memberName(owner)); save(); closeModal();
+      if(view.name==='member')render(); else go('cards');
+      toast('ذخیره شد');
+    };
+    if(kind==='card'&&!luhnOk(num)){ confirmAction('بررسی شماره کارت', 'به نظر می‌رسد شماره کارت اشتباه تایپ شده است (رقم کنترلی درست نیست). باز هم ذخیره شود؟', 'بله، ذخیره شود', apply); return }
+    apply();
+  };
+}
+function deleteCard(id){
+  var c=cardById(id); if(!c)return;
+  confirmAction('حذف شماره', cardKindFa(c.kind)+' متعلق به '+esc(memberName(c.memberId))+' حذف شود؟', 'بله، حذف شود', function(){
+    db.cards=db.cards.filter(function(x){return x.id!==id}); audit('حذف شماره', cardKindFa(c.kind)+' — '+memberName(c.memberId)); save(); render(); toast('حذف شد');
+  });
 }
 function vHome(){
   var cash=fundCash(); var thr=db.settings.lowThreshold||0;
@@ -334,6 +414,8 @@ function vMember(id){
   '<div class="kv"><span>مجموع سهم از خرج‌ها</span><span class="money">'+fmtMoney(memberShares(id))+'</span></div>'+
   '<div class="kv"><span>بستانکاری از خرجِ جیب</span><span class="money">'+fmtMoney(memberOopCredit(id))+'</span></div></div>';
   if(m.status==='active')h+='<div class="grid2"><button class="btn big" onclick="depositForm(\''+m.id+'\')">+ واریزی این عضو</button><button class="btn big" onclick="shareStatement(\''+m.id+'\')">📤 صورت‌حساب</button><button class="btn ghost" onclick="adjustmentForm(\''+m.id+'\')">ثبت اصلاحیه</button><button class="btn ghost" onclick="settleMember(\''+m.id+'\')">پایان عضویت و تسویه</button></div>';
+  var mcards=memberCards(id);
+  h+='<div class="card"><h3 style="margin-top:0">💳 کارت‌ها و حساب‌های این عضو</h3>'+(mcards.length?mcards.map(function(c){return '<div class="item"><div class="grow"><div class="muted">'+cardKindFa(c.kind)+(c.label?' — '+esc(c.label):'')+'</div><div class="cardnum">'+fmtCardNum(c)+'</div></div><span style="display:flex;gap:6px"><button class="btn soft" onclick="cardForm(\''+c.id+'\')">ویرایش</button><button class="btn soft" onclick="deleteCard(\''+c.id+'\')">حذف</button></span></div>'}).join(''):'<p class="muted">شماره‌ای ثبت نشده است.</p>')+'<button class="btn ghost" style="margin-top:8px" onclick="cardForm(null,\''+id+'\')">+ افزودن شماره</button></div>';
   var mdeps=db.deposits.filter(function(d){return d.memberId===id});
   if(mdeps.length){h+='<div class="card"><h3 style="margin-top:0">واریزی‌های این عضو</h3>'; mdeps.slice().reverse().forEach(function(d){h+='<div class="kv'+(d.voided?' strike':'')+'"><span>'+faNum(d.date)+' — '+esc(d.method)+(d.kind==='settlement'?' (تسویه)':'')+(d.voided?' (باطل‌شده)':'')+'</span><span class="row"><span class="money">'+fmtMoney(d.amount)+'</span>'+(d.voided?'':'<button class="btn soft" onclick="voidDeposit(\''+d.id+'\')">ابطال</button>')+'</span></div>'}); h+='</div>'}
   h+='<div class="card"><h3 style="margin-top:0">گردش این عضو</h3>';
@@ -422,10 +504,14 @@ function vSettings(){
   h+='<div class="card"><h3 style="margin-top:0">نسخه و به‌روزرسانی</h3><div class="kv"><span>نسخه فعلی برنامه</span><span class="money">'+faNum(APP_VERSION)+'</span></div><button class="btn big" id="updBtn">🔄 بررسی به‌روزرسانی</button></div>';
   h+='<div class="card"><h3 style="margin-top:0">نصب برنامه</h3><p class="muted" id="instHint">با یک لمس، صندوق روی صفحه اصلی گوشی نصب می‌شود.</p><button class="btn big" id="instBtn">📲 نصب برنامه</button></div>';
   h+='<div class="card"><h3 style="margin-top:0">بازرسی و کنترل</h3><p class="muted">خروجی اکسل (CSV) از گردش کلی صندوق — با مانده نقد بعد از هر تراکنش، مناسب بازرسی و کنترل‌های خاص. فایل در اکسل باز می‌شود.</p><button class="btn big" id="csvBtn">⬇️ خروجی اکسل گردش کلی (CSV)</button></div>';
-  h+='<p class="muted" style="text-align:center">گزارش تغییرات (لاگ) از منوی بالای صفحه (زدن روی اسم صندوق) در دسترس است.<br>صندوق ارس — نسخه ۱٫۹ — آفلاین، بدون نیاز به اینترنت</p>';
+  h+='<p class="muted" style="text-align:center">گزارش تغییرات (لاگ) از منوی بالای صفحه (زدن روی اسم صندوق) در دسترس است.<br>صندوق ارس — نسخه ۱٫۱۰ — آفلاین، بدون نیاز به اینترنت</p>';
   return h;
 }
 function bindView(){
+  if(view.name==='cards'){
+    var add=document.getElementById('cardAdd'); if(add)add.onclick=function(){cardForm()};
+    var q=document.getElementById('cardQ'); if(q)q.oninput=function(){ document.getElementById('cardResults').innerHTML=cardResultsHTML(q.value) };
+  }
   if(view.name==='report'){
     var q=document.getElementById('repQ'); if(q)q.oninput=function(){repState.q=q.value; repState.depShown=30; refreshReport()};
     var yEl=document.getElementById('repYear'), mEl=document.getElementById('repMonth'), aBtn=document.getElementById('repAll');
